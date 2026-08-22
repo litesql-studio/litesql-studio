@@ -89,6 +89,16 @@ class LiteEngine {
             $this->pdo = new PDO('sqlite:' . $dbPath);
             $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+            
+            if (method_exists($this->pdo, 'sqliteCreateFunction')) {
+                $this->pdo->sqliteCreateFunction('concat', function(...$args) {
+                    return implode('', $args);
+                });
+                $this->pdo->sqliteCreateFunction('concat_ws', function($separator, ...$args) {
+                    $filtered = array_filter($args, function($val) { return $val !== null; });
+                    return implode($separator, $filtered);
+                });
+            }
         }
     }
 
@@ -3033,9 +3043,11 @@ self.addEventListener('fetch', (e) => {
                                     </select>
 
                                     <div class="flex items-center gap-1">
-                                        <button @click="currentPage > 1 && (currentPage--, loadData())" :disabled="currentPage <= 1" class="p-1 rounded-lg border border-slate-300 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
-                                        <span class="px-2 font-mono" x-text="currentPage + ' / ' + totalPages"></span>
-                                        <button @click="currentPage < totalPages && (currentPage++, loadData())" :disabled="currentPage >= totalPages" class="p-1 rounded-lg border border-slate-300 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                                        <button @click="currentPage = 1; loadData()" :disabled="currentPage <= 1" class="p-1 rounded-lg border border-slate-300 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30" title="First Page"><i data-lucide="chevrons-left" class="w-3.5 h-3.5"></i></button>
+                                        <button @click="currentPage > 1 && (currentPage--, loadData())" :disabled="currentPage <= 1" class="p-1 rounded-lg border border-slate-300 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30" title="Previous Page"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                                        <button @click="let p = prompt('Enter page number (1 - ' + totalPages + '):', currentPage); if(p && !isNaN(p) && p >= 1 && p <= totalPages) { currentPage = parseInt(p); loadData(); }" class="px-2 font-mono hover:text-sky-500 transition cursor-pointer" title="Jump to page" x-text="currentPage + ' / ' + totalPages"></button>
+                                        <button @click="currentPage < totalPages && (currentPage++, loadData())" :disabled="currentPage >= totalPages" class="p-1 rounded-lg border border-slate-300 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30" title="Next Page"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                                        <button @click="currentPage = totalPages; loadData()" :disabled="currentPage >= totalPages" class="p-1 rounded-lg border border-slate-300 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-30" title="Last Page"><i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i></button>
                                     </div>
                                 </div>
                             </div>
