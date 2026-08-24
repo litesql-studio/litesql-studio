@@ -3141,10 +3141,13 @@ self.addEventListener('fetch', (e) => {
                                                 </th>
                                                 <th class="p-2.5 w-10 text-center border-r border-slate-200 dark:border-slate-800/60 bg-slate-100 dark:bg-slate-900">#</th>
                                                 <template x-for="col in tableColumns" :key="col.name">
-                                                    <th @click="sortData(col.name)" @dblclick.stop="navigator.clipboard.writeText(col.name).then(() => showToast('Column name \'' + col.name + '\' copied to clipboard!', 'success'))" class="p-2.5 border-r border-slate-200 dark:border-slate-800/60 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 cursor-pointer select-none transition" :class="sortColumn === col.name ? 'bg-sky-500/10 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 font-bold' : ''" title="Click to sort, Double-click to copy column name">
+                                                    <th @click="sortData(col.name)" class="p-2.5 border-r border-slate-200 dark:border-slate-800/60 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 cursor-pointer select-none transition group" :class="sortColumn === col.name ? 'bg-sky-500/10 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 font-bold' : ''" title="Click to sort by this column">
                                                         <div class="flex items-center justify-between gap-2">
                                                             <div class="flex items-center gap-1.5 truncate">
                                                                 <span x-text="col.name" class="font-semibold"></span>
+                                                                <button @click.stop="navigator.clipboard.writeText(col.name).then(() => showToast('Column name \'' + col.name + '\' copied!', 'success'))" class="text-slate-400 opacity-0 group-hover:opacity-100 hover:text-sky-500 transition focus:outline-none" title="Copy column name">
+                                                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                                                </button>
                                                                 <template x-if="col.pk > 0">
                                                                     <span class="text-[9px] bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 px-1 rounded font-bold">PK</span>
                                                                 </template>
@@ -3804,9 +3807,14 @@ self.addEventListener('fetch', (e) => {
                                                 <tr>
                                                     <th class="p-2.5 w-12 text-center border-r border-slate-200 dark:border-slate-800">#</th>
                                                     <template x-for="col in queryResult.columns" :key="col">
-                                                        <th @click="sortQueryResult(col)" @dblclick.stop="navigator.clipboard.writeText(col).then(() => showToast('Column name \'' + col + '\' copied to clipboard!', 'success'))" class="p-2.5 border-r border-slate-200 dark:border-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 cursor-pointer select-none transition" :class="querySortColumn === col ? 'bg-sky-500/10 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 font-bold' : ''" title="Click to sort, Double-click to copy column name">
+                                                        <th @click="sortQueryResult(col)" class="p-2.5 border-r border-slate-200 dark:border-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 cursor-pointer select-none transition group" :class="querySortColumn === col ? 'bg-sky-500/10 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 font-bold' : ''" title="Click to sort by this column">
                                                             <div class="flex items-center justify-between gap-2">
-                                                                <span x-text="col" class="font-semibold truncate"></span>
+                                                                <div class="flex items-center gap-1.5 truncate">
+                                                                    <span x-text="col" class="font-semibold truncate"></span>
+                                                                    <button @click.stop="navigator.clipboard.writeText(col).then(() => showToast('Column name \'' + col + '\' copied!', 'success'))" class="text-slate-400 opacity-0 group-hover:opacity-100 hover:text-sky-500 transition focus:outline-none" title="Copy column name">
+                                                                        <i data-lucide="copy" class="w-3 h-3"></i>
+                                                                    </button>
+                                                                </div>
                                                                 <div class="flex items-center shrink-0">
                                                                     <template x-if="querySortColumn === col">
                                                                         <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-600 text-white shadow-xs" x-text="querySortDir === 'ASC' ? '▲ ASC' : '▼ DESC'"></span>
