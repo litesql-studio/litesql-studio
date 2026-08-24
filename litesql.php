@@ -3658,27 +3658,30 @@ self.addEventListener('fetch', (e) => {
 
                             <!-- EXPLAIN QUERY PLAN PERFORMANCE DIAGNOSTICS CARD -->
                             <template x-if="queryPlanData.plan && queryPlanData.plan.length > 0">
-                                <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shrink-0 shadow-sm">
-                                    <div class="flex items-center justify-between">
+                                <div x-data="{ showPlan: false }" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shrink-0 shadow-sm transition-all duration-200">
+                                    <div class="flex items-center justify-between cursor-pointer group" @click="showPlan = !showPlan">
                                         <h4 class="text-xs font-bold uppercase tracking-widest flex items-center gap-2" :class="queryPlanData.has_scan ? 'text-amber-500' : 'text-emerald-500'">
                                             <i :data-lucide="queryPlanData.has_scan ? 'alert-triangle' : 'zap'" class="w-4 h-4"></i>
                                             <span>Query Execution Plan & B-Tree Performance</span>
+                                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform duration-200" :class="showPlan ? 'rotate-180' : ''"></i>
                                         </h4>
                                         <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full" :class="queryPlanData.has_scan ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'" x-text="queryPlanData.has_scan ? '🔴 FULL SCAN' : (queryPlanData.has_covering_index ? '🚀 COVERING INDEX' : '⚡ INDEX SEARCH')"></span>
                                     </div>
 
-                                    <div class="p-2.5 rounded-xl text-xs font-medium" :class="queryPlanData.has_scan ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'" x-text="queryPlanData.recommendation"></div>
+                                    <div x-show="showPlan" x-transition.opacity.duration.200ms class="space-y-3 pt-2">
+                                        <div class="p-2.5 rounded-xl text-xs font-medium" :class="queryPlanData.has_scan ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'" x-text="queryPlanData.recommendation"></div>
 
-                                    <div class="space-y-1 font-mono text-xs">
-                                        <template x-for="(step, sIdx) in queryPlanData.plan" :key="sIdx">
-                                            <div class="p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 rounded-xl flex items-center justify-between">
-                                                <div class="flex items-center gap-2 truncate">
-                                                    <span class="text-[10px] text-slate-400 font-bold" x-text="'#' + step.id"></span>
-                                                    <span class="truncate text-slate-800 dark:text-slate-200" x-text="step.detail"></span>
+                                        <div class="space-y-1 font-mono text-xs">
+                                            <template x-for="(step, sIdx) in queryPlanData.plan" :key="sIdx">
+                                                <div class="p-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 rounded-xl flex items-center justify-between">
+                                                    <div class="flex items-center gap-2 truncate">
+                                                        <span class="text-[10px] text-slate-400 font-bold" x-text="'#' + step.id"></span>
+                                                        <span class="truncate text-slate-800 dark:text-slate-200" x-text="step.detail"></span>
+                                                    </div>
+                                                    <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded shrink-0" :class="step.type === 'SCAN' ? 'bg-rose-500/10 text-rose-500' : (step.type === 'INDEX_SEARCH' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-sky-500/10 text-sky-500')" x-text="step.type"></span>
                                                 </div>
-                                                <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded shrink-0" :class="step.type === 'SCAN' ? 'bg-rose-500/10 text-rose-500' : (step.type === 'INDEX_SEARCH' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-sky-500/10 text-sky-500')" x-text="step.type"></span>
-                                            </div>
-                                        </template>
+                                            </template>
+                                        </div>
                                     </div>
                                 </div>
                             </template>
