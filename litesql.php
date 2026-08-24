@@ -3545,6 +3545,7 @@ self.addEventListener('fetch', (e) => {
                                                 <option value="1000">LIMIT 1,000</option>
                                                 <option value="2500">LIMIT 2,500</option>
                                                 <option value="5000">LIMIT 5,000</option>
+                                                <option value="0">NO LIMIT (Fetch All)</option>
                                             </select>
                                         </div>
 
@@ -3699,6 +3700,7 @@ self.addEventListener('fetch', (e) => {
                                         <!-- SQL Results Pagination Controls Header -->
                                         <template x-if="queryResult.type === 'select' && queryResult.rows && queryResult.rows.length > 0">
                                             <div class="flex items-center gap-2 border-r border-slate-200 dark:border-slate-800 pr-3">
+                                                <span class="text-[11px] text-slate-500 dark:text-slate-400 mr-2" x-text="`Showing ${Math.min((queryPage - 1) * queryPageLimit + 1, queryResult.rows.length)} - ${Math.min(queryPage * queryPageLimit, queryResult.rows.length)} of ${queryResult.rows.length} records`"></span>
                                                 <select x-model="queryPageLimit" @change="queryPage = 1" class="bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-0.5 text-[11px] font-semibold text-slate-800 dark:text-slate-200 focus:outline-none">
                                                     <option value="25">25 / page</option>
                                                     <option value="50">50 / page</option>
